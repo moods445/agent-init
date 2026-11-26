@@ -1,0 +1,105 @@
+一个一键初始化的命令 `agent-init`：在项目目录中生成 `AGENTS.md`、`todos/`、`bugs/` 与占位 `README.md`。
+
+# 功能
+初始化一些必要的文件和目录。
+
+## 初始化产物
+
+串行执行，依次处理：
+
+| 产物 | 说明 | 已存在时 |
+| --- | --- | --- |
+| `AGENTS.md` | 由模板生成，标题替换为项目名 | 跳过 |
+| `todos/todo_v0.1.md` | 精简的任务清单与规则 | 跳过 |
+| `bugs/README.md` | 缺陷记录规则 | 跳过 |
+| `README.md` | 仅当缺失时生成占位内容 | 跳过（永不覆盖） |
+
+- 项目名默认取目标目录名，可用 `--name` 覆盖。
+- 不初始化 git、不修改 `.gitignore`、不安装依赖、不联网。
+
+## AGENTS.md 模板
+
+- 内置一份「精简通用版」模板（约 15–25 行），从既有项目规则提炼，包含：
+  - 任务写入 `todos/`、缺陷记录在 `bugs/`，并及时同步进度；
+  - 需要确认时使用 IDE 自带的提问方式；
+  - 可并行的工作使用多个子代理执行；
+  - 优先使用 codegraph MCP（存在 `.codegraph/` 时）；
+  - 回复简洁，先回答再动手；
+  - 不修改 `README.md`，详细文档写入 `docs/`。
+- 标题使用 `{{PROJECT_NAME}}` 占位符替换。
+- 模板解析优先级（从高到低）：
+  1. `--template <path>` 指定的文件；
+  2. `$XDG_CONFIG_HOME/agent-init/templates/AGENTS.md`（默认 `~/.config/agent-init/templates/AGENTS.md`）；
+  3. 二进制内置模板。
+
+## 命令接口
+
+```
+agent-init [dir] [flags]
+```
+
+| 参数 | 说明 |
+| --- | --- |
+| `[dir]` | 目标目录，默认当前目录；目录不存在则报错退出 |
+| `--name <name>` | 项目名，默认取目标目录名 |
+| `--template <path>` | 自定义 `AGENTS.md` 模板 |
+| `--force` | 覆盖已生成的 `AGENTS.md` / todos / bugs（`README.md` 始终不覆盖） |
+| `--dry-run` | 仅打印将要执行的操作，不写文件 |
+| `-h, --help` | 帮助 |
+| `-v, --version` | 版本 |
+
+- 无参数、无交互即可完成初始化（零配置）。
+- 每一步输出 `created` / `skipped` 状态，末尾打印汇总。
+
+## 行为规则
+
+- **幂等**：重复执行不产生重复内容，已存在文件默认跳过。
+- **串行**：所有步骤按固定顺序串行执行，无并发。
+- **安全**：默认不覆盖任何已有文件；`README.md` 视为用户所有，任何情况下都不覆盖。
+- **退出码**：成功 `0`；参数或 IO 错误 `1`。
+
+## 项目结构
+
+```
+agent-init/
+├── cmd/agent-init/main.go   # 入口、参数解析
+├── internal/init/           # 初始化编排（串行）
+├── internal/template/       # 模板加载与覆盖解析
+├── templates/               # 内置模板（go:embed）
+│   ├── AGENTS.md.tmpl
+│   ├── todo_v0.1.md
+│   └── bugs-README.md
+├── go.mod
+└── README.md
+```
+
+## 安装
+
+需要 Go 1.22+（使用 `go:embed` 内置模板）。
+
+```bash
+go build -o bin/agent-init ./cmd/agent-init
+# 或
+go install ./cmd/agent-init
+```
+
+## 使用
+
+```bash
+cd my-project
+agent-init
+```
+
+```
+created  AGENTS.md
+created  todos/todo_v0.1.md
+created  bugs/README.md
+skipped  README.md (exists)
+done: 3 created, 1 skipped
+```
+
+## 非目标
+
+- 不生成其他 Agent 格式（`CLAUDE.md`、`.cursor/rules` 等）。
+- 不初始化 `.trae/`、`.vscode/`、`.editorconfig` 等 IDE 配置。
+- 不从远程拉取模板。

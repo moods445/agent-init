@@ -1,0 +1,6 @@
+# build output
+/bin/
+
+# go artifacts
+*.test
+*.out
