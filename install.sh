@@ -36,7 +36,7 @@ detect_os() {
 	case "$(uname -s)" in
 	Linux) printf 'linux\n' ;;
 	Darwin) printf 'darwin\n' ;;
-	*) err "unsupported OS: $(uname -s) (only Linux and macOS are supported)" ;;
+	*) err "unsupported OS: $(uname -s) (Linux and macOS only; on Windows run install.ps1 in PowerShell)" ;;
 	esac
 }
 

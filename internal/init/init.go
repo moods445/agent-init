@@ -63,8 +63,10 @@ func Run(out io.Writer, opts Options) (Result, error) {
 
 	items := []item{
 		{rel: "AGENTS.md", content: func() string { return template.Render(agentsTmpl, name) }},
-		{rel: filepath.Join("todos", "todo_v0.1.md"), content: func() string { return template.Render(templates.TodoV01, name) }},
-		{rel: filepath.Join("bugs", "README.md"), content: func() string { return template.Render(templates.BugsReadme, name) }},
+		{rel: filepath.Join("todos", "todo_v1.md"), content: func() string { return template.Render(templates.TodoV1, name) }},
+		{rel: filepath.Join("bugs", "open.md"), content: func() string { return template.Render(templates.BugsOpen, name) }},
+		{rel: filepath.Join("bugs", "closed.md"), content: func() string { return template.Render(templates.BugsClosed, name) }},
+		{rel: filepath.Join("docs", "bugs", ".gitkeep"), content: func() string { return "" }},
 		{rel: "README.md", content: func() string { return fmt.Sprintf("# %s\n\n<!-- 一句话说明项目用途 -->\n", name) }, userOwned: true},
 	}
 

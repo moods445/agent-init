@@ -21,16 +21,24 @@ jobs:
       - name: Build binaries
         run: |
           mkdir -p dist
-          for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64; do
+          for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64; do
             os="${target%/*}"
             arch="${target#*/}"
+            bin="agent-init"
+            if [ "$os" = "windows" ]; then
+              bin="agent-init.exe"
+            fi
             GOOS="$os" GOARCH="$arch" CGO_ENABLED=0 \
-              go build -trimpath -ldflags "-s -w" -o dist/agent-init ./cmd/agent-init
-            tar -C dist -czf "dist/agent-init_${os}_${arch}.tar.gz" agent-init
-            rm dist/agent-init
+              go build -trimpath -ldflags "-s -w" -o "dist/$bin" ./cmd/agent-init
+            if [ "$os" = "windows" ]; then
+              (cd dist && zip -q "agent-init_${os}_${arch}.zip" "$bin")
+            else
+              tar -C dist -czf "dist/agent-init_${os}_${arch}.tar.gz" "$bin"
+            fi
+            rm "dist/$bin"
           done
 
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/*.tar.gz --generate-notes --title "$GITHUB_REF_NAME"
+        run: gh release create "$GITHUB_REF_NAME" dist/*.tar.gz dist/*.zip --generate-notes --title "$GITHUB_REF_NAME"

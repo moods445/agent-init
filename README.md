@@ -10,17 +10,38 @@
 | 产物 | 说明 | 已存在时 |
 | --- | --- | --- |
 | `AGENTS.md` | 由模板生成，标题替换为项目名 | 跳过 |
-| `todos/todo_v0.1.md` | 精简的任务清单与规则 | 跳过 |
-| `bugs/README.md` | 缺陷记录规则 | 跳过 |
+| `todos/todo_v1.md` | 精简的任务清单与规则 | 跳过 |
+| `bugs/open.md` | 未完成缺陷列表（简述 + 详情链接） | 跳过 |
+| `bugs/closed.md` | 已完成缺陷列表（简述 + 详情链接） | 跳过 |
+| `docs/bugs/.gitkeep` | 缺陷详情目录 | 跳过 |
 | `README.md` | 仅当缺失时生成占位内容 | 跳过（永不覆盖） |
 
 - 项目名默认取目标目录名，可用 `--name` 覆盖。
 - 不初始化 git、不修改 `.gitignore`、不安装依赖、不联网。
 
+## 缺陷记录结构
+
+```
+bugs/
+├── open.md     # 未完成缺陷列表
+└── closed.md   # 已完成缺陷列表
+docs/
+└── bugs/       # 所有缺陷详情
+```
+
+`bugs/` 下只有 `open.md`、`closed.md` 两个文件，列出的每条缺陷只写简述并指向详情：
+
+```markdown
+- [ ] BUG-001 登录失败 —— 详情：docs/bugs/BUG-001-登录失败.md
+```
+
+详情文件写入 `docs/bugs/`，包含现象、复现步骤、期望行为、修复方案与状态。修复完成后将条目从 `bugs/open.md` 移到 `bugs/closed.md`（改为 `[x]`）。
+
 ## AGENTS.md 模板
 
 - 内置一份「精简通用版」模板（约 15–25 行），从既有项目规则提炼，包含：
-  - 任务写入 `todos/`、缺陷记录在 `bugs/`，并及时同步进度；
+  - 任务写入 `todos/todo_v1.md`，并及时同步进度；
+  - 缺陷记录在 `bugs/open.md`、`bugs/closed.md`，列表中简述指向 `docs/bugs/` 详情；
   - 需要确认时使用 IDE 自带的提问方式；
   - 可并行的工作使用多个子代理执行；
   - 优先使用 codegraph MCP（存在 `.codegraph/` 时）；
@@ -67,8 +88,9 @@ agent-init/
 ├── internal/template/       # 模板加载与覆盖解析
 ├── templates/               # 内置模板（go:embed）
 │   ├── AGENTS.md.tmpl
-│   ├── todo_v0.1.md
-│   └── bugs-README.md
+│   └── todo_v1.md
+├── install.sh               # Linux / macOS 安装脚本
+├── install.ps1              # Windows 安装脚本
 ├── go.mod
 └── README.md
 ```
@@ -83,6 +105,18 @@ curl -fsSL https://raw.githubusercontent.com/moods445/agent-init/main/install.sh
 
 - 自动识别系统与架构，优先下载最新 Release 二进制；无 Release 时回退到源码构建。
 - 默认安装到 `~/.local/bin`，可用 `AGENT_INIT_INSTALL_DIR` 指定目录，`AGENT_INIT_VERSION` 指定版本。
+
+### 一键安装（Windows）
+
+```powershell
+irm https://raw.githubusercontent.com/moods445/agent-init/main/install.ps1 | iex
+```
+
+- 自动识别 `amd64` / `arm64`，下载最新 Release 的 `agent-init_windows_<arch>.zip`。
+- 默认安装到 `%USERPROFILE%\.local\bin`，可用 `AGENT_INIT_INSTALL_DIR` 指定目录，`AGENT_INIT_VERSION` 指定版本。
+- 安装后按提示将目录加入 `PATH`，新开终端即可使用。
+
+Release 产物：Linux / macOS 为 `.tar.gz`，Windows 为 `.zip`。
 
 ### 从源码构建
 
@@ -103,10 +137,12 @@ agent-init
 
 ```
 created  AGENTS.md
-created  todos/todo_v0.1.md
-created  bugs/README.md
+created  todos/todo_v1.md
+created  bugs/open.md
+created  bugs/closed.md
+created  docs/bugs/.gitkeep
 skipped  README.md (exists)
-done: 3 created, 1 skipped
+done: 5 created, 1 skipped
 ```
 
 ## 非目标
