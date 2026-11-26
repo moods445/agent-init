@@ -6,7 +6,7 @@ import (
 	"os"
 	"strings"
 
-	initpkg "agent-init/internal/init"
+	initpkg "github.com/moods445/agent-init/internal/init"
 )
 
 const version = "0.1.0"

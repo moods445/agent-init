@@ -7,8 +7,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"agent-init/internal/template"
-	"agent-init/templates"
+	"github.com/moods445/agent-init/internal/template"
+	"github.com/moods445/agent-init/templates"
 )
 
 // Options controls a single run.

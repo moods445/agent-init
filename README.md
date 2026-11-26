@@ -75,12 +75,23 @@ agent-init/
 
 ## 安装
 
+### 一键安装（Linux / macOS）
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/moods445/agent-init/main/install.sh | bash
+```
+
+- 自动识别系统与架构，优先下载最新 Release 二进制；无 Release 时回退到源码构建。
+- 默认安装到 `~/.local/bin`，可用 `AGENT_INIT_INSTALL_DIR` 指定目录，`AGENT_INIT_VERSION` 指定版本。
+
+### 从源码构建
+
 需要 Go 1.22+（使用 `go:embed` 内置模板）。
 
 ```bash
 go build -o bin/agent-init ./cmd/agent-init
 # 或
-go install ./cmd/agent-init
+go install github.com/moods445/agent-init/cmd/agent-init@latest
 ```
 
 ## 使用

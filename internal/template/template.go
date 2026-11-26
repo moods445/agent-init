@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"agent-init/templates"
+	"github.com/moods445/agent-init/templates"
 )
 
 // Placeholder is replaced with the project name when rendering.
