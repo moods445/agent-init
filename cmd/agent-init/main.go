@@ -9,7 +9,7 @@ import (
 	initpkg "github.com/moods445/agent-init/internal/init"
 )
 
-const version = "0.2.1"
+const version = "0.2.3"
 
 func main() {
 	opts, used, err := parseArgs(os.Args[1:])
